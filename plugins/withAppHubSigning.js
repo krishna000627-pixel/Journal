@@ -69,13 +69,24 @@ function patchProjectBuildGradle(contents) {
 function withAppHubSigning(config) {
   config = withGradleProperties(config, (mod) => {
     const props = mod.modResults.filter(
-      (item) => !(item.type === 'property' && item.key === 'android.minSdkVersion')
+      (item) =>
+        !(
+          item.type === 'property' &&
+          (item.key === 'android.minSdkVersion' || item.key === 'org.gradle.jvmargs')
+        )
     );
-    props.push({
-      type: 'property',
-      key: 'android.minSdkVersion',
-      value: '26',
-    });
+    props.push(
+      {
+        type: 'property',
+        key: 'android.minSdkVersion',
+        value: '26',
+      },
+      {
+        type: 'property',
+        key: 'org.gradle.jvmargs',
+        value: '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
+      }
+    );
     mod.modResults = props;
     return mod;
   });
