@@ -5,6 +5,7 @@ const {
 } = require('expo/config-plugins');
 
 const SIGNING_HELPERS_MARKER = '// App Hub release signing configuration';
+const RELEASE_SIGNING_MARKER = '// App Hub release signingConfig';
 
 const SIGNING_HELPERS_SNIPPET = `${SIGNING_HELPERS_MARKER}
 def appHubKeystoreProps = new Properties()
@@ -22,7 +23,8 @@ def appHubKeyPassword = appHubKeystoreProps.getProperty("keyPassword") ?: System
 def hasAppHubReleaseSigning = appHubStoreFile.exists() && appHubStorePassword && appHubKeyAlias && appHubKeyPassword
 `;
 
-const RELEASE_SIGNING_CONFIG_BLOCK = `        release {
+const RELEASE_SIGNING_CONFIG_BLOCK = `        ${RELEASE_SIGNING_MARKER}
+        release {
             if (hasAppHubReleaseSigning) {
                 storeFile appHubStoreFile
                 storePassword appHubStorePassword
@@ -42,7 +44,7 @@ function patchAppBuildGradle(contents) {
     );
   }
 
-  if (!/signingConfigs\s*\{[\s\S]*?\brelease\s*\{/.test(updated)) {
+  if (!updated.includes(RELEASE_SIGNING_MARKER)) {
     updated = updated.replace(
       /(signingConfigs\s*\{\s*\n)/,
       `$1${RELEASE_SIGNING_CONFIG_BLOCK}`

@@ -37,11 +37,29 @@ jobs:
           set +o pipefail
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Sync versionCode and versionName from android/app/build.gradle
+        run: |
+          node -e '
+            const fs = require("fs");
+            const gradlePath = "android/app/build.gradle";
+            if (!fs.existsSync(gradlePath)) process.exit(0);
+            const gradle = fs.readFileSync(gradlePath, "utf8");
+            const vcMatch = gradle.match(/\bversionCode\s+(\d+)/);
+            const vnMatch = gradle.match(/\bversionName\s+["''']([^"''']+)["''']/);
+            const appJson = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            if (vcMatch) appJson.expo.android.versionCode = parseInt(vcMatch[1], 10);
+            if (vnMatch) appJson.expo.version = vnMatch[1];
+            fs.writeFileSync("app.json", JSON.stringify(appJson, null, 2) + "\n");
+            console.log("Synced app.json version:", appJson.expo.version, "versionCode:", appJson.expo.android.versionCode);
+          '
+
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
       - name: Generate Android project with Expo Prebuild
-        run: npx expo prebuild --platform android --non-interactive --clean
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --clean
 
       - name: Decode release keystore
         env:

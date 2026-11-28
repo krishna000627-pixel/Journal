@@ -45,8 +45,11 @@ coverage/
 expo-env.d.ts
 # @end expo-cli
 
-# App Hub signing & generated native projects
+# App Hub signing & build outputs
 *.keystore
 keystore.properties
-/android
+android/build/
+android/app/build/
+android/.gradle/
+release-assets/
 /ios

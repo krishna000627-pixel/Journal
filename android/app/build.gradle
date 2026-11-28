@@ -1,0 +1,44 @@
+// App Hub metadata & signing stub.
+// CI syncs versionCode/versionName from this file into app.json before running `expo prebuild`.
+apply plugin: "com.android.application"
+
+def appHubKeystoreProps = new Properties()
+def appHubKeystorePropsFile = rootProject.file("keystore.properties")
+if (appHubKeystorePropsFile.exists()) {
+    appHubKeystorePropsFile.withInputStream { stream ->
+        appHubKeystoreProps.load(stream)
+    }
+}
+
+android {
+    namespace "com.yourname.applejournalclone"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.yourname.applejournalclone"
+        minSdk 26
+        targetSdk 36
+        versionCode 3
+        versionName "1.0.2"
+    }
+
+    signingConfigs {
+        release {
+            def storeFilePath = appHubKeystoreProps.getProperty("storeFile") ?: System.getenv("KEYSTORE_FILE") ?: "release.keystore"
+            def ksFile = file(storeFilePath)
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword appHubKeystoreProps.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")
+                keyAlias appHubKeystoreProps.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")
+                keyPassword appHubKeystoreProps.getProperty("keyPassword") ?: System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}

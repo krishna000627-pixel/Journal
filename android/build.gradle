@@ -1,0 +1,9 @@
+// Generated stub for App Hub compatibility.
+// Full native Android project is regenerated during CI via `npx expo prebuild --platform android --clean`.
+buildscript {
+    ext {
+        minSdkVersion = 26
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+    }
+}
